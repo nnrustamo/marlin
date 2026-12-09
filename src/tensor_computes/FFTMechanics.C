@@ -118,7 +118,7 @@ FFTMechanics::computeBuffer()
 
   // initialize deformation gradient, and stress/stiffness       [grid of tensors]
   _u = _tF;
-  _constitutive_model.computeBuffer();
+  _tensor_problem.runCompute(_constitutive_model);
 
   // initial residual: distribute "barF" over grid using "K4"
   auto b = _applied_macroscopic_strain ? -G_K_dF(_applied_macroscopic_strain->expand(_r2_shape))
@@ -144,7 +144,7 @@ FFTMechanics::computeBuffer()
     _u = _u + dFm.reshape(_r2_shape);
 
     // new residual stress and tangent
-    _constitutive_model.computeBuffer();
+    _tensor_problem.runCompute(_constitutive_model);
 
     // convert res.stress to residual
     b = -G(_tP);
